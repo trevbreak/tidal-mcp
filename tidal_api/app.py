@@ -14,7 +14,8 @@ from tidal_api.routes.history import get_listening_history
 from tidal_api.routes.tracks import (
     get_user_tracks,
     get_single_track_recommendations,
-    get_batch_track_recommendations
+    get_batch_track_recommendations,
+    get_tracks_by_ids
 )
 from tidal_api.routes.playlists import (
     create_new_playlist,
@@ -112,6 +113,17 @@ def get_track_recommendations(track_id: str, session: BrowserSession):
     """
     limit = request.args.get('limit', default=10, type=int)
     result, status_code = get_single_track_recommendations(session, track_id, limit)
+    return jsonify(result), status_code
+
+
+@app.route('/api/tracks/lookup', methods=['POST'])
+@requires_tidal_auth
+def lookup_tracks(session: BrowserSession):
+    """Fetch full track data (including cover art) for a batch of track IDs."""
+    request_data = request.get_json()
+    if not request_data or 'track_ids' not in request_data:
+        return jsonify({"error": "Missing track_ids in request body"}), 400
+    result, status_code = get_tracks_by_ids(session, request_data['track_ids'])
     return jsonify(result), status_code
 
 

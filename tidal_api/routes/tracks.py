@@ -5,6 +5,22 @@ from tidal_api.browser_session import BrowserSession
 from tidal_api.utils import format_track_data, bound_limit, fetch_all_items
 
 
+def get_tracks_by_ids(session: BrowserSession, track_ids: list) -> tuple:
+    """Fetch full track data (including cover art) for a list of track IDs."""
+    def fetch_one(track_id):
+        try:
+            track = session.track(int(track_id))
+            return str(track_id), format_track_data(track)
+        except Exception:
+            return str(track_id), None
+
+    results = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(track_ids), 10)) as executor:
+        for tid, data in executor.map(lambda i: fetch_one(i), track_ids):
+            results[tid] = data
+    return {"tracks": results}, 200
+
+
 def get_user_tracks(session: BrowserSession, limit: int = 10) -> dict:
     """Implementation logic for getting user's favorite tracks."""
     try:
