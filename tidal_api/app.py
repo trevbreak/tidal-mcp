@@ -27,6 +27,12 @@ from tidal_api.routes.playlists import (
     update_playlist_metadata,
     move_track
 )
+from tidal_api.routes.albums import (
+    get_album_tracks,
+    get_favorite_artists,
+    get_favorite_albums,
+    get_similar_artists
+)
 from tidal_api.routes.search import (
     comprehensive_search,
     search_tracks_only,
@@ -401,6 +407,45 @@ def search_playlists(session: BrowserSession):
     limit = request.args.get('limit', default=50, type=int)
 
     result, status_code = search_playlists_only(session, query, limit, logger=app.logger)
+    return jsonify(result), status_code
+
+
+# =============================================================================
+# ALBUM + FAVOURITE COLLECTION ROUTES
+# =============================================================================
+
+@app.route('/api/albums/<album_id>/tracks', methods=['GET'])
+@requires_tidal_auth
+def album_tracks(album_id: str, session: BrowserSession):
+    """All tracks on an album, each with TIDAL popularity."""
+    result, status_code = get_album_tracks(session, album_id)
+    return jsonify(result), status_code
+
+
+@app.route('/api/favorites/artists', methods=['GET'])
+@requires_tidal_auth
+def favorite_artists(session: BrowserSession):
+    """The user's favourite artists."""
+    limit = request.args.get('limit', default=2000, type=int)
+    result, status_code = get_favorite_artists(session, limit)
+    return jsonify(result), status_code
+
+
+@app.route('/api/favorites/albums', methods=['GET'])
+@requires_tidal_auth
+def favorite_albums(session: BrowserSession):
+    """The user's favourite albums."""
+    limit = request.args.get('limit', default=2000, type=int)
+    result, status_code = get_favorite_albums(session, limit)
+    return jsonify(result), status_code
+
+
+@app.route('/api/artists/<artist_id>/similar', methods=['GET'])
+@requires_tidal_auth
+def similar_artists(artist_id: str, session: BrowserSession):
+    """Artists TIDAL considers similar to this one."""
+    limit = request.args.get('limit', default=20, type=int)
+    result, status_code = get_similar_artists(session, artist_id, limit)
     return jsonify(result), status_code
 
 

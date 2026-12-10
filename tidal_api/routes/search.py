@@ -239,6 +239,9 @@ def search_albums_only(session: BrowserSession, query: str, limit: int = 50, log
                     "num_tracks": album.num_tracks if hasattr(album, 'num_tracks') else 0,
                     "duration": album.duration if hasattr(album, 'duration') else 0,
                     "explicit": album.explicit if hasattr(album, 'explicit') else False,
+                    "artist_id": str(album.artist.id) if album.artist else None,
+                    "popularity": getattr(album, 'popularity', None),
+                    "cover_url": album.image(640) if getattr(album, 'cover', None) else None,
                     "url": f"https://tidal.com/browse/album/{album.id}?u"
                 }
                 formatted_results.append(album_data)
